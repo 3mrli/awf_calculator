@@ -1,5 +1,7 @@
 import asyncio
+import csv
 import json
+from io import StringIO
 from pyscript import document, window
 from calculator import calculate_params
 
@@ -110,7 +112,12 @@ def update_right_panel(res):
         document.getElementById("res_uvt").innerText = f"{res.get('UVT', 0):.2f}"
         document.getElementById("res_te").innerText = f"{res.get('TE', 0):.2f}"
         document.getElementById("res_re").innerText = f"{res.get('RE', 0):.2f}"
+        document.getElementById("res_ir_te").innerText = f"{res.get('IR_TE', 0):.2f}"
+        document.getElementById("res_ir_re").innerText = f"{res.get('IR_RE', 0):.2f}"
+        document.getElementById("res_total_ir_te").innerText = f"{res.get('TOTAL_IR_TE', 0):.2f}"
         document.getElementById("res_g").innerText = f"{res.get('G', 0):.2f}"
+        lsg = res.get("LSG")
+        document.getElementById("res_lsg").innerText = f"{lsg:.3f}" if lsg is not None else "未提供"
         document.getElementById("res_sc").innerText = f"{res.get('SC', 0):.3f}"
         
         if res.get("spectra"):
@@ -145,11 +152,35 @@ def on_export_click(event):
     if not history_data:
         window.alert("暂无历史数据可导出！")
         return
-        
-    csv_content = "Filename,VLT(%),TSER(%),UV Block(%),VLR(%)\n"
+
+    metrics = [
+        ("VLT", "VLT(%)", 2),
+        ("VLR_E", "VLR_E(%)", 2),
+        ("VLR_I", "VLR_I(%)", 2),
+        ("UVT", "UVT(%)", 2),
+        ("UVB", "UV Block(%)", 2),
+        ("TE", "TE(%)", 2),
+        ("RE", "RE(%)", 2),
+        ("IR_TE", "IR_TE(%)", 2),
+        ("IR_RE", "IR_RE(%)", 2),
+        ("TOTAL_IR_TE", "TOTAL_IR_TE(%)", 2),
+        ("G", "G(%)", 2),
+        ("LSG", "LSG", 3),
+        ("TSER", "TSER(%)", 2),
+        ("SC", "SC", 3),
+    ]
+    output = StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["Filename"] + [header for _, header, _ in metrics])
+
     for item in history_data:
-        vlr_str = f"{item['VLR_I']:.1f}" if item['VLR_I'] is not None else "N/A"
-        csv_content += f"{item['name']},{item['VLT']:.1f},{item['TSER']:.1f},{item['UVB']:.1f},{vlr_str}\n"
+        row = [item.get("name", "")]
+        for key, _, precision in metrics:
+            value = item.get(key)
+            row.append("N/A" if value is None else f"{float(value):.{precision}f}")
+        writer.writerow(row)
+
+    csv_content = output.getvalue()
         
     encoded_uri = window.encodeURI("data:text/csv;charset=utf-8,\ufeff" + csv_content)
     a = window.document.createElement("a")
