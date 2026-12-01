@@ -58,11 +58,9 @@ http://127.0.0.1:8000/index.html
 ## GitHub Pages Deployment
 
 - Keep all project files in repository root
-- In repository Settings -> Pages:
-  - Source: Deploy from a branch
-  - Branch: main
-  - Folder: / (root)
-- Wait for deployment, then open your Pages URL
+- Set repository Settings -> Pages -> Source to `GitHub Actions`
+- After changes are merged or pushed to `main`, `.github/workflows/pages.yml` deploys the site and stamps the deployment time
+- Open your Pages URL after the `Deploy GitHub Pages` workflow completes
 
 ## Troubleshooting
 

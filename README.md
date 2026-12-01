@@ -61,11 +61,9 @@ http://127.0.0.1:8000/index.html
 ## GitHub Pages 部署建议
 
 - 将项目文件放在仓库根目录
-- 在仓库 Settings -> Pages 中选择：
-  - Source: `Deploy from a branch`
-  - Branch: `main`
-  - Folder: `/ (root)`
-- 等待部署完成后访问 Pages 地址
+- 在仓库 Settings -> Pages 中将 Source 设为 `GitHub Actions`
+- 将更改合并或推送到 `main` 后，`.github/workflows/pages.yml` 会自动部署 Pages，并写入本次部署时间
+- 等待 GitHub Actions 中的 `Deploy GitHub Pages` 工作流完成后访问 Pages 地址
 
 ## 常见问题
 
