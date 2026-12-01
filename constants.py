@@ -48,6 +48,10 @@ SOLAR_WEIGHTS = {
 
 SOLAR_SUM = sum(SOLAR_WEIGHTS.values())
 
+# 太阳红外波段 (780-2500nm)，使用太阳光谱权重计算直接红外透射比
+IR_WEIGHTS = {wavelength: weight for wavelength, weight in SOLAR_WEIGHTS.items() if wavelength >= 780}
+IR_SUM = sum(IR_WEIGHTS.values())
+
 # 传热系数常量 (按单层玻璃标准设定默认参数)
 # h_e=外表面换热系数, h_i=内表面换热系数
 QC_HE = 23.0 

@@ -2,7 +2,7 @@
 from bisect import bisect_left
 from io import StringIO
 
-from constants import UV_WEIGHTS, UV_SUM, VIS_WEIGHTS, VIS_SUM, SOLAR_WEIGHTS, SOLAR_SUM, QC_HE, QC_HI
+from constants import UV_WEIGHTS, UV_SUM, VIS_WEIGHTS, VIS_SUM, SOLAR_WEIGHTS, SOLAR_SUM, IR_WEIGHTS, IR_SUM, QC_HE, QC_HI
 
 def parse_csv_content(csv_string):
     try:
@@ -89,11 +89,23 @@ def calculate_params(trans_csv_content, refl_csv_content, in_refl_csv_content=No
         
     te = te_sum / SOLAR_SUM
     re = re_sum / SOLAR_SUM
+
+    ir_te_sum = 0
+    ir_re_sum = 0
+    for wl, wt in IR_WEIGHTS.items():
+        ir_te_sum += interpolate_val(wl, tau_series) * wt
+        ir_re_sum += interpolate_val(wl, rho_series) * wt
+    ir_te = ir_te_sum / IR_SUM
+    ir_re = ir_re_sum / IR_SUM
+    ir_ae = 1.0 - ir_te - ir_re
+    ir_qi = ir_ae * (QC_HI / (QC_HE + QC_HI))
+    total_ir_te = ir_te + ir_qi
     
     ae = 1.0 - te - re
     qi = ae * (QC_HI / (QC_HE + QC_HI))
     g_value = te + qi
     sc = g_value / 0.87
+    lsg = vlt / g_value if g_value > 0 else None
     
     res = {
         "VLT": vlt * 100,
@@ -103,7 +115,11 @@ def calculate_params(trans_csv_content, refl_csv_content, in_refl_csv_content=No
         "UVB": (1.0 - uvt) * 100,
         "TE": te * 100,
         "RE": re * 100,
+        "IR_TE": ir_te * 100,
+        "IR_RE": ir_re * 100,
+        "TOTAL_IR_TE": total_ir_te * 100,
         "G": g_value * 100,
+        "LSG": lsg,
         "TSER": (1.0 - g_value) * 100,
         "SC": sc
     }
